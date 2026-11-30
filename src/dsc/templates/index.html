@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spider Classifier</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <main>
+    <header>
+      <h1>Spider Classifier</h1>
+      <p class="subtitle">Upload a photo of a spider to identify its group and whether it is dangerous.</p>
+    </header>
+
+    {% if model_error %}
+    <div class="notice error">{{ model_error }}</div>
+    {% endif %}
+
+    <section class="panel">
+      <label id="dropzone" class="dropzone" for="file-input" tabindex="0">
+        <input id="file-input" type="file" accept="image/*" hidden>
+        <img id="preview" alt="Selected spider image" hidden>
+        <div id="dropzone-prompt" class="dropzone-prompt">
+          <strong>Drag &amp; drop an image here</strong>
+          <span>or click to choose a file</span>
+        </div>
+      </label>
+
+      <div class="actions">
+        <button id="choose-btn" type="button">Choose image…</button>
+        <button id="demo-btn" type="button" class="secondary" {% if not demo_available or model_error %}disabled
+          title="No demo images available" {% endif %}>
+          Classify a random demo image
+        </button>
+      </div>
+    </section>
+
+    <section id="status" class="notice" hidden></section>
+
+    <section id="result" class="panel result" hidden>
+      <div class="result-head">
+        <div>
+          <div class="eyebrow">Prediction</div>
+          <h2 id="result-name"></h2>
+          <div id="result-confidence" class="muted"></div>
+        </div>
+        <span id="result-danger" class="badge"></span>
+      </div>
+      <div id="result-actual" class="actual" hidden></div>
+      <h3>All classes</h3>
+      <ul id="prob-list" class="prob-list"></ul>
+    </section>
+
+    <footer class="muted">
+      Classes:
+      {% for c in classes %}{{ c.name }}{% if c.dangerous %} (dangerous){% endif %}{% if not loop.last %}, {% endif %}{%
+      endfor %}.
+      For academic use only — do not rely on this to make safety decisions.
+    </footer>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+
+</html>

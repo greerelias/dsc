@@ -1,0 +1,7 @@
+spider_group,class_id,dangerous_label
+widow,0,Dangerous
+recluse,1,Dangerous
+wolf_spider,2,Not-Dangerous
+orb_weaver,3,Not-Dangerous
+jumping spider,4,Not-Dangerous
+common_house_spider,5,Not-Dangerous
