@@ -18,7 +18,7 @@ from torchvision import models, transforms
 # Same normalisation as the notebook (ImageNet statistics).
 MEAN = (0.485, 0.456, 0.406)
 STD = (0.229, 0.224, 0.225)
-DEFAULT_IMAGE_SIZE = 224
+DEFAULT_IMAGE_SIZE = 288 
 # 10-crop TTA in the notebook resizes the short side to 336 and takes 288px crops.
 # Keep that ratio for other crop sizes.
 TEN_CROP_RESIZE_RATIO = 336 / 288
