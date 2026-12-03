@@ -31,8 +31,7 @@ dangerous/not-dangerous accuracy.
 **10-crop test-time augmentation** (`DSC_TEN_CROP=1`, or `--ten-crop` for
 `scripts/evaluate_model.py`) matches the last cell of the notebook: resize the short side to
 336/288 × the input size, take the 4 corner and center crops plus their horizontal flips, and
-average the 10 softmax outputs. It is about 10× slower per image. The Stage 4 model is saved as a
-plain `state_dict` trained at 288px, so also set `DSC_IMAGE_SIZE=288` (or `--image-size 288`).
+average the 10 softmax outputs.
 
 ## Demo images
 
