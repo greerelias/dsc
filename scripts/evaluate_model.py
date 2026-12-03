@@ -99,6 +99,12 @@ def main() -> int:
     )
     parser.add_argument("--labels", type=Path, default=_path_setting("DSC_LABELS", "class_labels.csv"))
     parser.add_argument("--device", default=os.environ.get("DSC_DEVICE", "cpu"), help="cpu, cuda or mps")
+    parser.add_argument(
+        "--ten-crop", action="store_true", help="use 10-crop test-time augmentation (about 10x slower)"
+    )
+    parser.add_argument(
+        "--image-size", type=int, help="model input size; defaults to the checkpoint's, or 224 for a bare state_dict"
+    )
     args = parser.parse_args()
 
     for path in (args.csv, args.model, args.labels):
@@ -114,11 +120,14 @@ def main() -> int:
 
     classes = load_labels(args.labels)
     by_key = {c.key: c for c in classes}
-    classifier = SpiderClassifier(args.model, classes, device=args.device)
+    classifier = SpiderClassifier(
+        args.model, classes, device=args.device, ten_crop=args.ten_crop, image_size=args.image_size
+    )
 
     print(f"Model:  {args.model}")
     print(f"Images: {args.images} ({len(rows)} in split '{args.split}')")
     print(f"Device: {args.device}")
+    print(f"Input:  {classifier.image_size}px, {'10-crop TTA' if args.ten_crop else 'single view'}")
 
     confusion: Counter[tuple[SpiderClass, SpiderClass]] = Counter()
     failures: list[str] = []

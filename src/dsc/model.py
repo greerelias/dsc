@@ -19,6 +19,9 @@ from torchvision import models, transforms
 MEAN = (0.485, 0.456, 0.406)
 STD = (0.229, 0.224, 0.225)
 DEFAULT_IMAGE_SIZE = 224
+# 10-crop TTA in the notebook resizes the short side to 336 and takes 288px crops.
+# Keep that ratio for other crop sizes.
+TEN_CROP_RESIZE_RATIO = 336 / 288
 
 
 @dataclass(frozen=True)
@@ -57,16 +60,38 @@ def build_model(num_classes: int) -> nn.Module:
 
 
 class SpiderClassifier:
-    def __init__(self, model_path: Path, classes: list[SpiderClass], device: str = "cpu") -> None:
+    def __init__(
+        self,
+        model_path: Path,
+        classes: list[SpiderClass],
+        device: str = "cpu",
+        *,
+        ten_crop: bool = False,
+        image_size: int | None = None,
+    ) -> None:
+        """Load a model for inference.
+
+        ten_crop: use 10-crop test-time augmentation (4 corners + center, each also
+            flipped horizontally) and average the 10 softmax outputs, as in the last
+            cell of the training notebook. About 10x slower than a single view.
+        image_size: input size the model was trained at. Defaults to the checkpoint's
+            ``image_size``, or 224 for a bare state_dict
+        """
         self.device = torch.device(device)
+        self.ten_crop = ten_crop
 
         checkpoint = torch.load(model_path, map_location=self.device, weights_only=True)
         if "model_state_dict" in checkpoint:
             state_dict = checkpoint["model_state_dict"]
             class_names = checkpoint.get("class_names")
-            image_size = checkpoint.get("image_size", DEFAULT_IMAGE_SIZE)
+            checkpoint_size = checkpoint.get("image_size", DEFAULT_IMAGE_SIZE)
         else:  # a bare state_dict, as saved by torch.save(model.state_dict(), ...)
-            state_dict, class_names, image_size = checkpoint, None, DEFAULT_IMAGE_SIZE
+            state_dict, class_names, checkpoint_size = (
+                checkpoint,
+                None,
+                DEFAULT_IMAGE_SIZE,
+            )
+        self.image_size = image_size = image_size or checkpoint_size
 
         # The model was trained with torchvision ImageFolder, so output index i is the
         # i-th class folder name in alphabetical order, NOT class_id from the CSV.
@@ -81,18 +106,33 @@ class SpiderClassifier:
         self.model.load_state_dict(state_dict)
         self.model.to(self.device).eval()
 
-        # Matches eval_transforms in the notebook: squash to a square, no crop.
-        self.transform = transforms.Compose(
-            [
-                transforms.Resize((image_size, image_size)),
-                transforms.ToTensor(),
-                transforms.Normalize(MEAN, STD),
-            ]
+        to_tensor = transforms.Compose(
+            [transforms.ToTensor(), transforms.Normalize(MEAN, STD)]
         )
+        if ten_crop:
+            # Matches ten_crop_transform in the notebook: resize the short side, then
+            # take 10 square crops. Produces a [10, 3, H, W] batch per image.
+            ten_crops = transforms.Compose(
+                [
+                    transforms.Resize(round(image_size * TEN_CROP_RESIZE_RATIO)),
+                    transforms.TenCrop(image_size),
+                ]
+            )
+            self.transform = lambda img: torch.stack(
+                [to_tensor(crop) for crop in ten_crops(img)]
+            )
+        else:
+            # Matches eval_transforms in the notebook: squash to a square, no crop.
+            # Produces a [1, 3, H, W] batch per image.
+            resize = transforms.Resize((image_size, image_size))
+            self.transform = lambda img: to_tensor(resize(img)).unsqueeze(0)
 
     @torch.inference_mode()
     def predict(self, image: Image.Image) -> list[tuple[SpiderClass, float]]:
-        """Return (class, probability) pairs sorted from most to least likely."""
-        batch = self.transform(image.convert("RGB")).unsqueeze(0).to(self.device)
-        probs = torch.softmax(self.model(batch)[0], dim=0).tolist()
+        """Return (class, probability) pairs sorted from most to least likely.
+
+        With ten_crop, each probability is the mean over the 10 views.
+        """
+        batch = self.transform(image.convert("RGB")).to(self.device)
+        probs = torch.softmax(self.model(batch), dim=1).mean(dim=0).tolist()
         return sorted(zip(self.output_classes, probs), key=lambda p: p[1], reverse=True)

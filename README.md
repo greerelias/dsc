@@ -28,6 +28,12 @@ the checkpoint's `class_names` (alphabetical if missing) and maps each output to
 normalisation. On the 540 test images this gives 80.0% species accuracy and 92.2%
 dangerous/not-dangerous accuracy.
 
+**10-crop test-time augmentation** (`DSC_TEN_CROP=1`, or `--ten-crop` for
+`scripts/evaluate_model.py`) matches the last cell of the notebook: resize the short side to
+336/288 × the input size, take the 4 corner and center crops plus their horizontal flips, and
+average the 10 softmax outputs. It is about 10× slower per image. The Stage 4 model is saved as a
+plain `state_dict` trained at 288px, so also set `DSC_IMAGE_SIZE=288` (or `--image-size 288`).
+
 ## Demo images
 
 Run `uv run python scripts/download_demo_images.py` to download the test split
@@ -51,5 +57,7 @@ uv run dsc --debug    # auto-reload while developing
 | `DSC_DEMO_DIR`   | `data/demo`                    | Folder of demo images                     |
 | `DSC_LABELS`     | `class_labels.csv`             | Class label CSV                           |
 | `DSC_DEVICE`     | `cpu`                          | `cpu`, `cuda` or `mps`                    |
+| `DSC_TEN_CROP`   | off                            | `1` to use 10-crop test-time augmentation |
+| `DSC_IMAGE_SIZE` | from checkpoint, else `224`    | Model input size (`288` for the Stage 4 model) |
 
 Relative paths are resolved from the project root.
