@@ -25,7 +25,7 @@ def create_app() -> Flask:
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16 MB upload limit
 
     labels_path = _path_setting("DSC_LABELS", "class_labels.csv")
-    model_path = _path_setting("DSC_MODEL_PATH", "models/spider_mobilenetv2_best.pth")
+    model_path = _path_setting("DSC_MODEL_PATH", "models/SpiderModel_mobilenetv2_stage4.pth")
     demo_dir = _path_setting("DSC_DEMO_DIR", "data/demo")
 
     classes = load_labels(labels_path)

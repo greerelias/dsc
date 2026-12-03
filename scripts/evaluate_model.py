@@ -95,7 +95,7 @@ def main() -> int:
     parser.add_argument("--split", default="test")
     parser.add_argument("--images", type=Path, default=_path_setting("DSC_DEMO_DIR", "data/demo"))
     parser.add_argument(
-        "--model", type=Path, default=_path_setting("DSC_MODEL_PATH", "models/spider_mobilenetv2_best.pth")
+        "--model", type=Path, default=_path_setting("DSC_MODEL_PATH", "models/SpiderModel_mobilenetv2_stage4.pth")
     )
     parser.add_argument("--labels", type=Path, default=_path_setting("DSC_LABELS", "class_labels.csv"))
     parser.add_argument("--device", default=os.environ.get("DSC_DEVICE", "cpu"), help="cpu, cuda or mps")
