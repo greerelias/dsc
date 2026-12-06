@@ -16,8 +16,8 @@ uv sync
 `uv` is the perferred package manager for this project. To install `uv` follow the instructions found at [https://docs.astral.sh/uv/#installation](https://docs.astral.sh/uv/#installation) 
 
 The model is the MobileNetV2 trained in
-[`Spider_MobileNetV2_Training.ipynb`](Spider_MobileNetV2_Training.ipynb). Its weights go in
-`models/spider_mobilenetv2_best.pth` (or set `DSC_MODEL_PATH`). The file can be a checkpoint dict
+[`Spider_MobileNetV2_Training.ipynb`](Spider_MobileNetV2_Training.ipynb). Its weights are in
+`models/SpiderModel_mobilenetv2_stage4.pth` (or set `DSC_MODEL_PATH`). The file can be a checkpoint dict
 (`model_state_dict`, `class_names`, `image_size`) or a plain `state_dict`.
 
 **Class order:** the notebook trains with `ImageFolder`, so output index *i* is the *i*-th class
