@@ -4,6 +4,8 @@
   const preview = document.getElementById("preview");
   const prompt = document.getElementById("dropzone-prompt");
   const chooseBtn = document.getElementById("choose-btn");
+  const cameraInput = document.getElementById("camera-input");
+  const cameraBtn = document.getElementById("camera-btn");
   const demoBtn = document.getElementById("demo-btn");
   const statusEl = document.getElementById("status");
   const resultEl = document.getElementById("result");
@@ -14,6 +16,7 @@
   // ----- Input handling -----
 
   chooseBtn.addEventListener("click", () => fileInput.click());
+  cameraBtn.addEventListener("click", () => cameraInput.click());
 
   dropzone.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -22,10 +25,12 @@
     }
   });
 
-  fileInput.addEventListener("change", () => {
-    if (fileInput.files.length) handleFile(fileInput.files[0]);
-    fileInput.value = ""; // allow re-selecting the same file
-  });
+  [fileInput, cameraInput].forEach((input) =>
+    input.addEventListener("change", () => {
+      if (input.files.length) handleFile(input.files[0]);
+      input.value = ""; // allow re-selecting the same file
+    })
+  );
 
   ["dragenter", "dragover"].forEach((type) =>
     dropzone.addEventListener(type, (e) => {
@@ -106,6 +111,7 @@
   function setBusy(isBusy, message) {
     busy = isBusy;
     chooseBtn.disabled = isBusy;
+    cameraBtn.disabled = isBusy;
     demoBtn.disabled = isBusy || !demoAvailable;
     if (isBusy) {
       resultEl.hidden = true;

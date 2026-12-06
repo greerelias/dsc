@@ -39,7 +39,7 @@ def create_app() -> Flask:
                 model_path,
                 classes,
                 device=os.environ.get("DSC_DEVICE", "cpu"),
-                ten_crop=os.environ.get("DSC_TEN_CROP", "").lower() in {"1", "true", "yes"},
+                ten_crop=True if os.environ.get("DSC_TEN_CROP", "true").lower() in {"1", "true", "yes"} else False,
                 image_size=int(os.environ["DSC_IMAGE_SIZE"]) if os.environ.get("DSC_IMAGE_SIZE") else None,
             )
         except Exception as exc:  # surface load problems in the UI instead of crashing

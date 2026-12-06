@@ -11,7 +11,7 @@
 <body>
   <main>
     <header>
-      <h1>Spider Classifier</h1>
+      <h1>Dangerous Spider Classifier</h1>
       <p class="subtitle">Upload a photo of a spider to identify its group and whether it is dangerous.</p>
     </header>
 
@@ -29,7 +29,10 @@
         </div>
       </label>
 
+      <input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
+
       <div class="actions">
+        <button id="camera-btn" type="button" class="camera-only">Take photo</button>
         <button id="choose-btn" type="button">Choose image…</button>
         <button id="demo-btn" type="button" class="secondary" {% if not demo_available or model_error %}disabled
           title="No demo images available" {% endif %}>

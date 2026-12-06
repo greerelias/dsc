@@ -24,14 +24,14 @@ The model is the MobileNetV2 trained in
 folder in alphabetical order, not `class_id` from `class_labels.csv`. The app takes the order from
 the checkpoint's `class_names` (alphabetical if missing) and maps each output to its CSV class by name.
 
-**Preprocessing** matches the notebook's evaluation transform: Resize((224, 224)) → ImageNet
-normalisation. On the 540 test images this gives 80.0% species accuracy and 92.2%
+**Preprocessing** matches the notebook's evaluation transform: Resize((288, 288)) -> ImageNet
+normalisation. On the 540 test images this gives around 89% species accuracy and 96%
 dangerous/not-dangerous accuracy.
 
 **10-crop test-time augmentation** (`DSC_TEN_CROP=1`, or `--ten-crop` for
 `scripts/evaluate_model.py`) matches the last cell of the notebook: resize the short side to
 336/288 × the input size, take the 4 corner and center crops plus their horizontal flips, and
-average the 10 softmax outputs.
+average the 10 softmax outputs. This the default app behavior now.
 
 ## Demo images
 
@@ -50,13 +50,15 @@ uv run dsc --debug    # auto-reload while developing
 
 ## Configuration
 
-| Env var          | Default                        | Purpose                                   |
-|------------------|--------------------------------|-------------------------------------------|
-| `DSC_MODEL_PATH` | `models/spider_mobilenetv2_best.pth` | Model weights                       |
-| `DSC_DEMO_DIR`   | `data/demo`                    | Folder of demo images                     |
-| `DSC_LABELS`     | `class_labels.csv`             | Class label CSV                           |
-| `DSC_DEVICE`     | `cpu`                          | `cpu`, `cuda` or `mps`                    |
-| `DSC_TEN_CROP`   | off                            | `1` to use 10-crop test-time augmentation |
-| `DSC_IMAGE_SIZE` | from checkpoint, else `224`    | Model input size (`288` for the Stage 4 model) |
+These are optional. 
+
+| Env var          | Default                                     | Purpose                                      |
+|------------------|---------------------------------------------|----------------------------------------------|
+| `DSC_MODEL_PATH` | `models/SpiderModel_mobilenetv2_stage4.pth` | Model weights                                |
+| `DSC_DEMO_DIR`   | `data/demo`                                 | Folder of demo images                        |
+| `DSC_LABELS`     | `class_labels.csv`                          | Class label CSV                              |
+| `DSC_DEVICE`     | `cpu`                                       | `cpu`, `cuda` or `mps`                       |
+| `DSC_TEN_CROP`   | `true`                                      | `true` to use 10-crop test-time augmentation |
+| `DSC_IMAGE_SIZE` | `288`                                       | Model input size                             |
 
 Relative paths are resolved from the project root.

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 from torch import nn
 from torchvision import models, transforms
 
@@ -67,7 +67,7 @@ class SpiderClassifier:
         device: str = "cpu",
         *,
         ten_crop: bool = False,
-        image_size: int | None = None,
+        image_size: int | None = DEFAULT_IMAGE_SIZE,
     ) -> None:
         """Load a model for inference.
 
@@ -75,7 +75,7 @@ class SpiderClassifier:
             flipped horizontally) and average the 10 softmax outputs, as in the last
             cell of the training notebook. About 10x slower than a single view.
         image_size: input size the model was trained at. Defaults to the checkpoint's
-            ``image_size``, or 224 for a bare state_dict
+            ``image_size``, or 288 for a bare state_dict
         """
         self.device = torch.device(device)
         self.ten_crop = ten_crop
@@ -92,7 +92,6 @@ class SpiderClassifier:
                 DEFAULT_IMAGE_SIZE,
             )
         self.image_size = image_size = image_size or checkpoint_size
-
         # The model was trained with torchvision ImageFolder, so output index i is the
         # i-th class folder name in alphabetical order, NOT class_id from the CSV.
         by_key = {c.key: c for c in classes}
@@ -101,6 +100,17 @@ class SpiderClassifier:
         if unknown:
             raise ValueError(f"Model classes {unknown} are not in class_labels.csv")
         self.output_classes = [by_key[n] for n in class_names]
+        print(
+            "Model Configuration\n"
+            f"  Model path:   {model_path}\n"
+            f"  Device:       {self.device}\n"
+            f"  Image size:   {image_size}\n"
+            f"  Ten-crop TTA: {ten_crop}\n"
+            f"  Classes ({len(self.output_classes)}):\n"
+            + "\n".join(
+                f"    {i:>2}: {c.name}" for i, c in enumerate(self.output_classes)
+            )
+        )
 
         self.model = build_model(len(self.output_classes))
         self.model.load_state_dict(state_dict)
@@ -133,6 +143,8 @@ class SpiderClassifier:
 
         With ten_crop, each probability is the mean over the 10 views.
         """
+        # Phone photos often store rotation in EXIF instead of in the pixels.
+        image = ImageOps.exif_transpose(image)
         batch = self.transform(image.convert("RGB")).to(self.device)
         probs = torch.softmax(self.model(batch), dim=1).mean(dim=0).tolist()
         return sorted(zip(self.output_classes, probs), key=lambda p: p[1], reverse=True)

@@ -74,6 +74,9 @@ button.secondary { background: #fff; color: var(--accent); }
 button:hover:not(:disabled) { filter: brightness(1.08); }
 button:disabled { opacity: .5; cursor: not-allowed; }
 
+.camera-only { display: none; }
+@media (pointer: coarse) { .camera-only { display: inline-block; } }
+
 /* Notices */
 .notice {
   padding: 12px 16px;
